@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор ФОП 2027</title>
+<meta name="description" content="Безкоштовний калькулятор: скільки єдиного податку, військового збору і ЄСВ заплатить ФОП 1, 2 і 3 групи у 2027 році.">
+<meta property="og:title" content="Калькулятор податків ФОП 2027">
+<meta property="og:description" content="Оберіть групу, вкажіть дохід — і побачите суми на місяць і на рік. Від каналу «ФОП Радар».">
+<meta property="og:image" content="https://setstone.github.io/fopradar/logo.png">
+<meta property="og:url" content="https://setstone.github.io/fopradar/">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm, exact, reassuring — a money tool for a worried small-business owner.
+IDEA: a bank payment receipt (квитанція) that fills itself as you type.
+PICTURE: the live receipt, large, beside the inputs: monthly total, breakdown lines, yearly sum.
+COLOUR and TYPE: Ukrainian blue field, white receipt, yellow accent stamp; Unbounded titles, Manrope body.
+LAYOUT: blue band with title, inputs left / receipt right; stacks on phones as title, receipt, inputs.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#0057b7,#0a1f3d);--card:light-dark(#ffffff,#13294a);--ink:light-dark(#0e1a2b,#eef3fb);--soft:light-dark(#5b6b80,#a9b7cc);--line:light-dark(#dfe6ef,#2a4268);--acc:#ffd23f;--blue:light-dark(#0057b7,#7fb3ff);--warn:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,4.6vw,48px)/1.05 Unbounded,system-ui,sans-serif;color:#fff;margin:0 0 10px;text-wrap:balance}
+.lead{color:#dbe8ff;max-width:60ch;margin:0 0 28px;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:'in out' 'in next';gap:clamp(16px,3vw,36px);align-items:start}.panel{grid-area:in}.out{grid-area:out}.next{grid-area:next}
+.panel{background:var(--card);border-radius:18px;padding:clamp(18px,2.4vw,28px);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+label,.lbl{display:block;font-weight:700;margin:0 0 6px}
+.field{margin-bottom:20px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button,.yr button{font:600 15px Manrope,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:8px 10px;text-align:left}
+.seg button[aria-pressed=true],.yr button[aria-pressed=true]{border-color:var(--blue);background:light-dark(#eaf2ff,#1c3a66)}
+.seg small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.yr{display:flex;gap:8px}.yr button{flex:1;text-align:center}
+input[type=number],input[type=range]{width:100%}
+input[type=number]{font:600 16px Manrope,sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{color:var(--soft);font-size:13px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600}.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.receipt{position:relative;background:var(--card);border-radius:18px 18px 4px 4px;padding:clamp(20px,2.6vw,32px);box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:radial-gradient(circle at 10px 0,transparent 8px,var(--card) 9px) 0 0/20px 12px repeat-x}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:var(--soft);font-size:13px;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:14px}
+.big{font:800 clamp(34px,6vw,56px)/1 Unbounded,sans-serif;color:var(--blue);white-space:nowrap}
+.per{color:var(--soft);margin:6px 0 18px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rows li span:last-child{font-weight:700;white-space:nowrap;text-align:right}
+.tot{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:18px;padding-top:14px}
+.tot span:last-child{white-space:nowrap}
+.rh b{display:block;color:var(--ink);font-size:15px;margin-top:2px}
+.stamp{flex:none;align-self:flex-start;border:2px solid var(--acc);color:light-dark(#7a5d00,var(--acc));font:700 12px/1 Manrope,sans-serif;padding:7px 10px;border-radius:999px;background:light-dark(#fff8dc,transparent);white-space:nowrap}
+.alert{margin-top:16px;padding:12px 14px;border-radius:12px;background:light-dark(#fdecea,#3a1c1c);color:var(--warn);font-weight:600;display:none}
+.meta{margin-top:16px;color:var(--soft);font-size:14px}
+.next{background:light-dark(#0b3f86,#0d2647);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:clamp(18px,2.4vw,26px);color:#fff}
+.next h2{font:700 20px/1.25 Unbounded,sans-serif;margin:0 0 8px;text-wrap:balance}
+.next p{margin:0 0 14px;color:#cfe0fa}
+.next ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.next li{position:relative;padding-left:26px;color:#eef4ff}
+.next li::before{content:"";position:absolute;left:2px;top:.45em;width:12px;height:7px;border-left:2.5px solid var(--acc);border-bottom:2.5px solid var(--acc);transform:rotate(-45deg)}
+.next a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:14px;background:var(--acc);color:#1a1300;font-weight:800;text-decoration:none}
+.next a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.next small{display:block;margin-top:8px;color:#a9c3ea;font-size:13px}
+.note{color:#bcd3f5;font-size:13px;margin-top:22px;max-width:80ch}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'out' 'in' 'next';row-gap:30px}}
+@media(prefers-reduced-motion:no-preference){.big{transition:color .2s}.flash{color:var(--acc)}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Скільки податків заплатить ФОП у 2027</h1>
+  <p class="lead">Оберіть групу і вкажіть очікуваний дохід — квитанція одразу порахує єдиний податок, військовий збір і ЄСВ на місяць і на рік.</p>
+
+  <div class="grid">
+    <section class="panel" aria-label="Вхідні дані">
+      <div class="field">
+        <span class="lbl">Рік</span>
+        <div class="yr" id="yr">
+          <button type="button" data-y="2027" aria-pressed="true">2027</button>
+          <button type="button" data-y="2026" aria-pressed="false">2026</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl">Група</span>
+        <div class="seg" id="grp">
+          <button type="button" data-g="1" aria-pressed="false">1 група<small>фіксований податок</small></button>
+          <button type="button" data-g="2" aria-pressed="true">2 група<small>фіксований податок</small></button>
+          <button type="button" data-g="3" aria-pressed="false">3 група, 5%<small>неплатник ПДВ</small></button>
+          <button type="button" data-g="3v" aria-pressed="false">3 група, 3%<small>+ ПДВ окремо</small></button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="inc">Дохід за місяць, грн</label>
+        <input id="inc" type="number" min="0" step="1000" value="60000" inputmode="numeric">
+        <div class="hint" id="incHint"></div>
+      </div>
+      <div class="field" id="rateBox">
+        <label for="rate">Ставка ЄП у вашій громаді: <span id="rateV"></span>% від максимуму</label>
+        <input id="rate" type="range" min="10" max="100" step="5" value="100">
+        <div class="hint">Місцева рада може встановити ставку нижче максимальної. Не знаєте — лишайте 100%.</div>
+      </div>
+      <div class="field">
+        <label class="chk"><input id="noesv" type="checkbox"> Я маю пільгу і не сплачую ЄСВ за себе</label>
+        <div class="hint">Напр., пенсіонер за віком, особа з інвалідністю, мобілізований — перевірте умови пільги.</div>
+      </div>
+    </section>
+
+    <section class="out" aria-live="polite">
+      <div class="receipt">
+        <div class="rh"><span>Квитанція ФОП<b id="rhG"></b></span><span class="stamp" id="stamp">2027</span></div>
+        <div class="big" id="big">0 грн</div>
+        <div class="per">на місяць, у середньому</div>
+        <ul class="rows" id="rows"></ul>
+        <div class="tot"><span>Разом за рік</span><span id="year"></span></div>
+        <div class="meta" id="eff"></div>
+        <div class="alert" id="alert"></div>
+      </div>
+    </section>
+      <div class="next" id="next">
+        <h2>Ці суми ще зміняться</h2>
+        <p>Рада голосує бюджет-2027 у другому читанні 7–10 грудня, а на 2027 рік запланована реформа 2 і 3 груп. У каналі «ФОП Радар» оновлені цифри з'являються в день ухвалення.</p>
+        <ul>
+          <li>Нагадування перед кожним строком: ЄП, ЄСВ, декларація</li>
+          <li>Що реформа груп змінить саме для вашої групи</li>
+          <li>Відповіді на ваші питання в коментарях</li>
+        </ul>
+        <a id="tg" href="https://t.me/fopradar">Отримувати оновлення в Telegram</a>
+        <small>t.me/fopradar · безкоштовно</small>
+      </div>
+  </div>
+
+  <p class="note">Цифри 2027 року — за проєктом Держбюджету-2027 (мінзарплата 9&nbsp;546&nbsp;грн, прожитковий мінімум 3&nbsp;691&nbsp;грн); після ухвалення бюджету калькулятор оновимо. Для 3 групи 3% ПДВ не враховано. Не є індивідуальною податковою консультацією.</p>
+</main>
+<script>
+{
+const D={
+  2027:{mzp:9546,ep1:369.10,ep2:1909.20,vz:954.60,esv:2100.12,lim:{1:1594182,2:7961364,3:11140182}},
+  2026:{mzp:8647,ep1:332.80,ep2:1729.40,vz:864.70,esv:1902.34,lim:{1:1444049,2:7211598,3:10091049}}
+};
+const st={y:2027,g:'2'};
+const $=id=>document.getElementById(id);
+const f=n=>Math.round(n).toLocaleString('uk-UA').replace(/,/g,' ')+' грн';
+const f2=n=>n.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})+' грн';
+function load(){try{const s=JSON.parse(localStorage.getItem('fopcalc')||'null');if(s){st.y=s.y||2027;st.g=s.g||'2';$('inc').value=s.inc??60000;$('rate').value=s.rate??100;$('noesv').checked=!!s.noesv}}catch(e){}}
+function save(){try{localStorage.setItem('fopcalc',JSON.stringify({y:st.y,g:st.g,inc:$('inc').value,rate:$('rate').value,noesv:$('noesv').checked}))}catch(e){}}
+function calc(){
+  const d=D[st.y],inc=Math.max(0,+$('inc').value||0),yearInc=inc*12,r=+$('rate').value/100,noesv=$('noesv').checked;
+  const g=st.g,grpNum=g==='3v'?3:+g;
+  let ep,vz,rows=[];
+  if(grpNum===1||grpNum===2){
+    ep=(grpNum===1?d.ep1:d.ep2)*r;vz=d.vz;
+    rows.push(['Єдиний податок',f2(ep)],['Військовий збір',f2(vz)]);
+  }else{
+    const pct=g==='3v'?0.03:0.05;ep=inc*pct;vz=inc*0.01;
+    rows.push(['Єдиний податок ('+(pct*100)+'%)',f2(ep)],['Військовий збір (1%)',f2(vz)]);
+  }
+  const esv=noesv?0:d.esv;
+  rows.push(['ЄСВ за себе',noesv?'пільга':f2(esv)]);
+  const m=ep+vz+esv;
+  $('rows').innerHTML=rows.map(x=>'<li><span>'+x[0]+'</span><span>'+x[1]+'</span></li>').join('');
+  const big=$('big');big.textContent=f(m);big.classList.add('flash');setTimeout(()=>big.classList.remove('flash'),200);
+  $('year').textContent=f(m*12);
+  $('rhG').textContent=grpNum===3?'3 група, '+(g==='3v'?'3%':'5%'):grpNum+' група';
+  $('stamp').textContent=st.y===2027?'2027 · за проєктом бюджету':'2026 · чинні суми';
+  $('eff').textContent=yearInc>0?'Податкове навантаження: '+(m*12/yearInc*100).toFixed(1).replace('.',',')+'% від доходу ('+f(yearInc)+' на рік)':'Вкажіть дохід, щоб побачити навантаження у відсотках.';
+  const lim=d.lim[grpNum],a=$('alert');
+  $('incHint').textContent='Ліміт '+grpNum+' групи на '+st.y+' рік: '+f(lim)+' (≈ '+f(lim/12)+' на місяць)';
+  if(yearInc>lim){a.style.display='block';a.textContent='За такого доходу ліміт '+grpNum+' групи буде перевищено на '+f(yearInc-lim)+'. З суми перевищення — 15%, і треба перейти на іншу групу або загальну систему.'}else{a.style.display='none'}
+  $('rateBox').style.display=grpNum===3?'none':'block';
+  $('rateV').textContent=$('rate').value;
+  for(const b of document.querySelectorAll('#grp button'))b.setAttribute('aria-pressed',b.dataset.g===g);
+  for(const b of document.querySelectorAll('#yr button'))b.setAttribute('aria-pressed',+b.dataset.y===st.y);
+  save();
+}
+$('grp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.g=b.dataset.g;calc()}});
+$('yr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.y=+b.dataset.y;calc()}});
+for(const id of ['inc','rate','noesv'])$(id).addEventListener('input',calc);
+load();calc();
+}
+</script>
+</body>
+</html>
